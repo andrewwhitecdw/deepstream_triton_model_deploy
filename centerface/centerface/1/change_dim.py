@@ -15,25 +15,41 @@
 import onnx
 
 def update_dim(model):
-    
+
     # New width and height. Using -1,-1 so that we can use variable input size in model while using triton inference server.
-    value = -1 
+    value = -1
     inputs = model.graph.input
     outputs = model.graph.output
 
-    inputs[0].type.tensor_type.shape.dim[0].dim_value = -1
-    inputs[0].type.tensor_type.shape.dim[2].dim_value = value
-    inputs[0].type.tensor_type.shape.dim[3].dim_value = value
-    
+    if not inputs:
+        raise ValueError("Model has no inputs")
+
+    input_dims = inputs[0].type.tensor_type.shape.dim
+    if len(input_dims) < 4:
+        raise ValueError("Input tensor must have at least 4 dimensions")
+
+    input_dims[0].dim_value = -1
+    input_dims[2].dim_value = value
+    input_dims[3].dim_value = value
+
+    if not outputs:
+        raise ValueError("Model has no outputs")
+
     for output in outputs:
-        output.type.tensor_type.shape.dim[0].dim_value = -1
-        output.type.tensor_type.shape.dim[2].dim_value = value # 
-        output.type.tensor_type.shape.dim[3].dim_value = value
+        output_dims = output.type.tensor_type.shape.dim
+        if len(output_dims) < 4:
+            raise ValueError("Output tensor must have at least 4 dimensions")
+        output_dims[0].dim_value = -1
+        output_dims[2].dim_value = value
+        output_dims[3].dim_value = value
+
 
 def change(update_dim, infile, outfile):
     model = onnx.load(infile)
     update_dim(model)
-    onnx.save(model, outfile) # Save the new model with updated dimension 
+    onnx.save(model, outfile)  # Save the new model with updated dimension
 
-## Update the input and output dimension of model layers ##
-change(update_dim, "centerface.onnx", "model.onnx")
+
+if __name__ == "__main__":
+    ## Update the input and output dimension of model layers ##
+    change(update_dim, "centerface.onnx", "model.onnx")
