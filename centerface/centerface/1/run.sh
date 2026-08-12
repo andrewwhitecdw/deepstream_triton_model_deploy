@@ -19,6 +19,6 @@ wget https://github.com/Star-Clouds/CenterFace/raw/master/models/onnx/centerface
 echo "Changing input and output node dimensions"
 python3 change_dim.py
 
-# Remove the original onnx model *
+# Remove the original onnx model
 
 rm -r centerface.onnx
