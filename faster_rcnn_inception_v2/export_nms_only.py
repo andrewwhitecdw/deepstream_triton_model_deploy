@@ -40,14 +40,14 @@ DEFAULT_MAX_WORKSPACE_SIZE = 1 << 29
 DEFAULT_MIN_SEGMENT_SIZE = 10
 DEFAULT_GPU_MEMORY_FRACTION = 0.6
 
-TfConfig = tf.ConfigProto()
+TfConfig = tf1.ConfigProto()
 # TfConfig.gpu_options.allow_growth=True
 TfConfig.gpu_options.allow_growth = False
 TfConfig.gpu_options.per_process_gpu_memory_fraction = DEFAULT_GPU_MEMORY_FRACTION
 
 
 def loadGraphDef(modelFile):
-    graphDef = tf.GraphDef()
+    graphDef = tf1.GraphDef()
     with open(modelFile, "rb") as f:
         graphDef.ParseFromString(f.read())
     return graphDef
