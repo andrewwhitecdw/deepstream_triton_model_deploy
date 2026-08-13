@@ -135,7 +135,7 @@ def main():
     )
     trtGraphDef = converter.convert()
     print("-------tf-trt model has been rebuilt.")
-    if args.nms == True:
+    if args.nms:
         # Update NMS to CPU and save the model
         print("-------updateNMS to CPU.")
         updateNmsCpu(trtGraphDef)
